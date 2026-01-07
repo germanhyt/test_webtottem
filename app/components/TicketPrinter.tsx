@@ -217,6 +217,42 @@ export default function TicketPrinter({
     return `$${amount.toFixed(2)}`;
   };
 
+  const imprimirTicketRawBT = () => {
+    // Formatear items del pedido
+    const itemsText = orderItems
+      .map((item) => {
+        const itemTotal = item.price * item.quantity;
+        const nameLine = item.name.padEnd(20);
+        const qtyLine = `x${item.quantity}`.padStart(4);
+        const priceLine = formatCurrency(itemTotal).padStart(10);
+        return `${nameLine} ${qtyLine} ${priceLine}`;
+      })
+      .join("\n");
+
+    // Construir el texto del ticket con formato de 80mm
+    const textoTicket =
+      `       ${restaurantName.toUpperCase()}\n` +
+      `--------------------------------\n` +
+      `Ticket: ${ticketNumber}\n` +
+      `Mesa: ${tableNumber}\n` +
+      `Fecha: ${formatDate(date)}\n` +
+      `--------------------------------\n` +
+      `${itemsText}\n` +
+      `--------------------------------\n` +
+      `TOTAL: ${formatCurrency(total).padStart(23)}\n` +
+      `--------------------------------\n` +
+      `Código: ${ticketNumber}\n` +
+      `\n` +
+      `      ¡Gracias por su visita!\n` +
+      `\n\n`;
+
+    // Codificar en Base64 para evitar errores de caracteres
+    const base64 = btoa(textoTicket);
+
+    // Esta línea abre RawBT directamente y evita la pantalla gris
+    window.location.href = "rawbt:base64," + base64;
+  };
+
   return (
     <div className="flex flex-col items-center gap-4">
       <div id="ticket-content" className="ticket w-full max-w-[80mm] bg-white p-4 border border-gray-300 rounded-lg shadow-sm">
@@ -266,12 +302,21 @@ export default function TicketPrinter({
         </div>
       </div>
 
-      <button
-        onClick={handlePrint}
-        className="px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors shadow-md hover:shadow-lg"
-      >
-        Imprimir Ticket
-      </button>
+      <div className="flex flex-col gap-3 w-full max-w-[80mm]">
+        <button
+          onClick={handlePrint}
+          className="px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors shadow-md hover:shadow-lg"
+        >
+          Imprimir Ticket (Navegador)
+        </button>
+        
+        <button
+          onClick={imprimirTicketRawBT}
+          className="px-6 py-3 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition-colors shadow-md hover:shadow-lg"
+        >
+          Imprimir con RawBT
+        </button>
+      </div>
     </div>
   );
 }
